@@ -15,7 +15,6 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Rmsramos\Activitylog\ActivitylogPlugin;
 use Filament\Http\Middleware\Authenticate;
 use App\Livewire\LoginPage;
 use App\Services\UserService;
@@ -30,22 +29,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login(LoginPage::class)
+            ->login()
             ->colors([
-                'primary' => Color::Green,
-                'gray' => [
-                    50 => '#e9f0f0ff',
-                    100 => '#c7f8e9c7',
-                    200 => '#c0d4d4ff',
-                    300 => '#c7caccff',
-                    400 => '#a0a0a0ff',
-                    500 => '#929292ff',
-                    600 => '#5c5c66ff',
-                    700 => '#513737ff',
-                    800 => '#1f2937',
-                    900 => '#0e1930ff',
-                    950 => '#081124ff',
-                ],
+                'primary' => Color::Sky,
+                'gray' => Color::Gray,
             ])
             ->brandLogo(fn() => view('components.logo'))
             ->sidebarCollapsibleOnDesktop()
@@ -70,13 +57,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugins([
 
-
-                ActivitylogPlugin::make()
-                    ->label('Registro de Atividade')
-                    ->pluralLabel('Registro de Atividades')
-                    ->navigationGroup('Administrativo')
-                    ->navigationSort(1)
-                    ->authorize(fn() => app(UserService::class)->ehAdmin(Auth::user())),
             ]);
     }
 }

@@ -5,7 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\DominioEmailResource\Pages;
 use App\Filament\Resources\DominioEmailResource\RelationManagers;
 use App\Models\DominioEmail;
-use Filament\Forms;
+use Filament\Schemas\Schema;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
@@ -20,13 +20,6 @@ class DominioEmailResource extends Resource
 {
     protected static ?string $model = DominioEmail::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-envelope';
-
-    protected static ?string $navigationGroup = "Acesso";
-
-    public static ?string $label = 'Dominio Permitido';
-
-    public static ?string $pluralLabel = 'Dominios Permitidos';
 
     public static function getNavigationBadge(): ?string
     {
@@ -44,9 +37,9 @@ class DominioEmailResource extends Resource
         return 'Quantidade de dominios permitidos';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
                 TextInput::make('dominio_email')
                     ->label('Dominio Permitido')
@@ -99,25 +92,25 @@ class DominioEmailResource extends Resource
             ])
             ->filters([
                 //
-            ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()
-                        ->visible(function () {
-                            /** @var \App\Models\User|null $user */
-                            $user = Auth::user();
-                            if (!$user) {
-                                return false;
-                            }
-                            return $user->hasRole('Admin');
-                        }),
-                ]),
-
             ]);
+            // ->actions([
+            //     Tables\Actions\EditAction::make(),
+            //     Tables\Actions\DeleteAction::make(),
+            // ])
+            // ->bulkActions([
+            //     Tables\Actions\BulkActionGroup::make([
+            //         Tables\Actions\DeleteBulkAction::make()
+            //             ->visible(function () {
+            //                 /** @var \App\Models\User|null $user */
+            //                 $user = Auth::user();
+            //                 if (!$user) {
+            //                     return false;
+            //                 }
+            //                 return $user->hasRole('Admin');
+            //             }),
+            //     ]),
+
+            // ]);
     }
 
     public static function getPages(): array

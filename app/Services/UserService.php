@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Support\Facades\Hash;
+use Filament\Schemas\Schema;
+
 
 class UserService
 {
@@ -134,14 +136,9 @@ class UserService
 
     /** ---------------- FORM: abstraído do Resource ---------------- */
 
-    public function configurarFormulario(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema($this->schemaFormulario());
-    }
-
-    protected function schemaFormulario(): array
-    {
-        return [
+        return $schema->schema([
             Forms\Components\TextInput::make('name')
                 ->label('Nome:')
                 ->required()
@@ -183,15 +180,15 @@ class UserService
 
             Forms\Components\Select::make('role')
                 ->label('Nivel de acesso')
-                ->relationship('roles', 'name', function (Builder $query) {
-                    return $this->opcoesDeRoles($query, Auth::user());
-                })
+                // ->relationship('roles', 'name', function (Builder $query) {
+                //     return $this->opcoesDeRoles($query, Auth::user());
+                // })
                 ->preload()
-                ->required()
-                ->disabled(
-                    fn(string $context, ?User $record) =>
-                    $this->desabilitarCampoRole(Auth::user(), $record, $context)
-                ),
+                ->required(),
+                // ->disabled(
+                //     fn(string $context, ?User $record) =>
+                //     $this->desabilitarCampoRole(Auth::user(), $record, $context)
+                // ),
 
             Forms\Components\Toggle::make('email_approved')
                 ->label('Verificação de acesso')
@@ -201,14 +198,13 @@ class UserService
                 ->onIcon('heroicon-s-check')
                 ->offIcon('heroicon-s-x-mark')
                 ->default(true)
-                ->visible(
-                    fn(?User $record, string $context) =>
-                    $this->podeVerToggleAprovacaoEmail(Auth::user(), $record, $context)
-                ),
+                // ->visible(
+                //     fn(?User $record, string $context) =>
+                //     $this->podeVerToggleAprovacaoEmail(Auth::user(), $record, $context)
+                // ),
 
-        ];
+        ]);
     }
-
 
 
     /** Configura a tabela completa (paginações, colunas, filtros, ações, ordenação). */
@@ -218,11 +214,10 @@ class UserService
             ->paginated([10, 25, 50, 100])
             ->checkIfRecordIsSelectableUsing(fn(User $record) => $this->podeSelecionarRegistro($user, $record))
             ->columns($this->colunasTabela())
-            ->actions($this->acoesTabela($user))
-            ->bulkActions($this->acoesEmMassa($user))
+            // ->actions($this->acoesTabela($user))
+            // ->bulkActions($this->acoesEmMassa($user))
             ->defaultSort('updated_at', 'desc')
             ->striped();
-
     }
 
     protected function colunasTabela(): array
@@ -290,37 +285,37 @@ class UserService
         ];
     }
 
-    protected function acoesTabela(?User $user): array
-    {
-        return [
-            Tables\Actions\EditAction::make(),
-            Tables\Actions\DeleteAction::make()
-                ->before(function (User $record, Tables\Actions\DeleteAction $action) use ($user) {
-                    if (! $this->podeDeletar($user, $record)) {
-                        $action->failure();
-                        $action->halt();
-                    }
-                })
-                ->disabled(
-                    fn(User $record) => ($record->id === 1) || (Auth::id() === $record->id)
-                )
-                ->visible(
-                    fn() =>
-                    $this->ehAdmin(Auth::user())
-                ),
-        ];
-    }
+    // protected function acoesTabela(?User $user): array
+    // {
+    //     return [
+    //         Tables\Actions\EditAction::make(),
+    //         Tables\Actions\DeleteAction::make()
+    //             ->before(function (User $record, Tables\Actions\DeleteAction $action) use ($user) {
+    //                 if (! $this->podeDeletar($user, $record)) {
+    //                     $action->failure();
+    //                     $action->halt();
+    //                 }
+    //             })
+    //             ->disabled(
+    //                 fn(User $record) => ($record->id === 1) || (Auth::id() === $record->id)
+    //             )
+    //             ->visible(
+    //                 fn() =>
+    //                 $this->ehAdmin(Auth::user())
+    //             ),
+    //     ];
+    // }
 
-    protected function acoesEmMassa(?User $user): array
-    {
-        return [
-            Tables\Actions\DeleteBulkAction::make()
-                ->before(function ($records, $action) use ($user) {
-                    if (! $this->podeDeletarEmLote($user, $records)) {
-                        $action->halt();
-                    }
-                })
-                ->visible(fn() => $this->ehAdmin(Auth::user())),
-        ];
-    }
+    // protected function acoesEmMassa(?User $user): array
+    // {
+    //     return [
+    //         Tables\Actions\DeleteBulkAction::make()
+    //             ->before(function ($records, $action) use ($user) {
+    //                 if (! $this->podeDeletarEmLote($user, $records)) {
+    //                     $action->halt();
+    //                 }
+    //             })
+    //             ->visible(fn() => $this->ehAdmin(Auth::user())),
+    //     ];
+    // }
 }

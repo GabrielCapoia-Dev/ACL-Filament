@@ -15,6 +15,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Auth;
+use Filament\Schemas\Schema;
 
 class RoleResource extends Resource
 {
@@ -35,23 +36,10 @@ class RoleResource extends Resource
 
     protected static ?string $model = Role::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-key';
 
-    public static ?string $modelLabel = 'Nivel de acesso';
-
-    public static ?string $pluralModelLabel = 'Niveis de acesso';
-
-    public static ?string $slug = 'niveis-de-acesso';
-
-    public static ?string $navigationGroup = 'Administrativo';
-
-    public static ?int $navigationSort = 3;
-
-
-
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Nivel de acesso')
@@ -82,22 +70,22 @@ class RoleResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make()
-                    ->disabled(fn($record) => app(RoleService::class)->adminRole($record)),
+            // ->actions([
+            //     Tables\Actions\EditAction::make()
+            //         ->disabled(fn($record) => app(RoleService::class)->adminRole($record)),
 
-                Tables\Actions\DeleteAction::make()
-                    ->disabled(fn($record) => app(RoleService::class)->bloquearExclusao($record)),
-            ])
-            ->bulkActions([
-                    Tables\Actions\DeleteBulkAction::make()
-                        ->visible(function(){
-                            $user = Auth::user();
-                            return app(UserService::class)->ehAdmin($user);
-                        })
-            ])
+            //     Tables\Actions\DeleteAction::make()
+            //         ->disabled(fn($record) => app(RoleService::class)->bloquearExclusao($record)),
+            // ])
+            // ->bulkActions([
+            //     Tables\Actions\DeleteBulkAction::make()
+            //         ->visible(function () {
+            //             $user = Auth::user();
+            //             return app(UserService::class)->ehAdmin($user);
+            //         })
+            // ])
             ->checkIfRecordIsSelectableUsing(fn($record) => app(RoleService::class)->bloquearSelecaoBulkActions($record));
-        }
+    }
 
     public static function getPages(): array
     {

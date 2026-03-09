@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Filament\Schemas\Schema;
 
 class PermissionResource extends Resource
 {
@@ -30,22 +31,12 @@ class PermissionResource extends Resource
 
     protected static ?string $model = Permission::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-key';
-
-    public static ?string $modelLabel = 'Permissão de execução';
-
-    public static ?string $pluralModelLabel = 'Permissões de execução';
-
-    public static ?string $navigationGroup = 'Administrativo';
-
-    public static ?string $slug = 'permissoes';
-
     public static ?int $navigationSort = 2;
 
 
-    public static function form(Form $form): Form
+public static function form(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->label('Permissão de execução')
